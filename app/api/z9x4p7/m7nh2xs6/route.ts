@@ -27,9 +27,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  await connectDB();
   const events = getAllEvents();
   const now = Date.now();
+
+  // Skip DB entirely if no event falls in any reminder window right now
+  const hasEligible = events.some((e) => {
+    if (!e.startDateTime || !e.registrationOpen) return false;
+    const diffHours = (new Date(e.startDateTime).getTime() - now) / (1000 * 60 * 60);
+    return diffHours > 0 && diffHours <= 72;
+  });
+
+  if (!hasEligible) {
+    return new Response(null, { status: 204 });
+  }
+
+  await connectDB();
   let dispatchedCount = 0;
 
   for (const event of events) {

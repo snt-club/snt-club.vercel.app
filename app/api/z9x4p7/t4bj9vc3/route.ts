@@ -39,6 +39,12 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 async function processQueue() {
   await connectDB();
 
+  // Fast path: skip iteration if queue is empty
+  const pendingCount = await EmailJob.countDocuments({ status: "PENDING" });
+  if (pendingCount === 0) {
+    return null; // signals "nothing to do"
+  }
+
   const jobs = await EmailJob.find({
     status: "PENDING",
   }).limit(6);
@@ -97,5 +103,8 @@ export async function GET(req: Request) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
   const result = await processQueue();
+  if (result === null) {
+    return new Response(null, { status: 204 }); // queue was empty — nothing to do
+  }
   return NextResponse.json(result);
 }

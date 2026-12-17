@@ -13,6 +13,13 @@ jobs:
     timeout-minutes: 2
 
     steps:
+      - name: Check secrets
+        run: |
+          if [ -z "${{ secrets.CRON_SECRET }}" ] || [ -z "${{ secrets.VERCEL_PROD_URL }}" ]; then
+            echo "::error::CRON_SECRET or VERCEL_PROD_URL is not set in repository secrets."
+            exit 1
+          fi
+
       - name: Drain email queue
         run: |
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
@@ -20,7 +27,11 @@ jobs:
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             "${{ secrets.VERCEL_PROD_URL }}/api/z9x4p7/t4bj9vc3")
           echo "HTTP $STATUS"
-          if [ "$STATUS" != "200" ]; then
-            echo "Unexpected status code: $STATUS"
+          if [ "$STATUS" = "200" ]; then
+            echo "Queue processed."
+          elif [ "$STATUS" = "204" ]; then
+            echo "Queue empty — nothing to do."
+          else
+            echo "::error::Unexpected status code: $STATUS"
             exit 1
           fi
