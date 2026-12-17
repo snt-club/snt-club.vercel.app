@@ -16,7 +16,7 @@
  */
 
 
-import { flutterworkshop_img, code_img , c_bootcamp_img, windows_img , s, aarambh_img, astrohunt_img } from '@/assets/index';
+import { flutterworkshop_img, code_img, c_bootcamp_img } from '@/assets/index';
 
 /** @type {EventDetails[]} */
 const eventDetails = [

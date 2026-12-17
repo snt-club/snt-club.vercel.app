@@ -1,7 +1,6 @@
 // memberPost = Faculty_Coordinator, Student_Coordinator, Student_Head, Student_Team
 
 import {
-  sanidhya,
   sharda_soni,
   vinay_marwal,
   aryan,
