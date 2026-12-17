@@ -6,10 +6,7 @@ import { getAllDisplayEvents } from '@/lib/eventRegistrations';
 
 const events = () => {
   const allEvents = getAllDisplayEvents();
-  const UpcomingEventNumber = [];
-  {
-    allEvents.map((details) => (details.status === 'upcoming' ? UpcomingEventNumber.push('0') : ''));
-  }
+  const hasUpcoming = allEvents.some((d) => d.status === 'upcoming');
   return (
     <div className="container mx-auto h-fit" id="events">
       {/* UPCOMING EVENTS */}
@@ -47,7 +44,7 @@ const events = () => {
             ''
           ),
         )}
-        {UpcomingEventNumber.length === 0 ? (
+        {!hasUpcoming ? (
           <div className="mx-auto mt-[10px] w-full md:mt-[20px]">
             <div className="rounded-[20px] bg-[#0A146E] p-[20px] text-center text-[16px] font-bold text-white md:text-[20px]">
               NO EVENTS FOR NOW, STAY TUNED!

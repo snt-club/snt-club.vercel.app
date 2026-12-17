@@ -7,6 +7,7 @@ import {
   sendEventConfirmationMail,
   sendEventReminderMail,
   sendEventAnnouncementMail,
+  sendCodeWithSnTMail,
 } from "@/lib/mailer";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,9 @@ async function sendForJob(job: any) {
   } else if (job.type === "ANNOUNCEMENT") {
     const { email, name, eventTitle, eventDate, eventTime, venue, registerLink, description } = job.payload;
     await sendEventAnnouncementMail(email, name, eventTitle, eventDate, eventTime, venue, registerLink, description);
+  } else if (job.type === "CONTEST_BROADCAST") {
+    const { email, name, accessLink } = job.payload;
+    await sendCodeWithSnTMail(email, name, accessLink);
   }
 }
 
@@ -82,15 +86,10 @@ async function processQueue() {
 
 function isAuthorized(req: Request): boolean {
   const secret = process.env.CRON_SECRET;
-  if (!secret) return true;
+  if (!secret) return false;
 
   const header = req.headers.get("authorization");
-  if (header === `Bearer ${secret}`) return true;
-
-  const url = new URL(req.url);
-  if (url.searchParams.get("secret") === secret) return true;
-
-  return false;
+  return header === `Bearer ${secret}`;
 }
 
 export async function GET(req: Request) {

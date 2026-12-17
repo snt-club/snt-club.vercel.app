@@ -124,6 +124,7 @@ export async function POST(
         { status: 409 }
       );
     }
-    return NextResponse.json({ message: err.message }, { status: 500 });
+    console.error('[register] Unexpected error:', err?.message);
+    return NextResponse.json({ message: "Internal server error" }, { status: 500 });
   }
 }

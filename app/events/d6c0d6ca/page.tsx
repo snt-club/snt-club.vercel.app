@@ -4,7 +4,6 @@ import Link from 'next/link';
 import Image from 'next/image';
 import EventFormSwitcher from '@/components/EventFormSwitcher';
 import { getEventConfig } from '@/lib/eventRegistrations';
-import { flutterworkshop_img} from '@/assets';
 import CampusPoster from '@/assets/images/CAMPUS_TO_CORPORATE.jpeg';
 function CodeWithSntPage() {
   const eventDetails = getEventConfig('d6c0d6ca');
@@ -49,7 +48,7 @@ function CodeWithSntPage() {
               </a>
             ) : (
               <span className="inline-flex items-center rounded-full border border-white/30 bg-white/10 px-5 py-1.5 text-sm font-bold text-white/70">
-                Registrations Open
+                Registrations Closed
               </span>
             )}
           </div>
@@ -185,7 +184,7 @@ function CodeWithSntPage() {
               <p className="text-4xl">🏆</p>
               <h3 className="mt-3 text-2xl font-bold">Event Has Concluded</h3>
               <p className="mt-2 text-sm text-slate-600 md:text-base">
-                🚀 CAMPUS TO CORPORATE — Decode Your Career! is officially over! Submissions are currently being evaluated for plagiarism and leaderboard standing. Results and certificates will be shared via WhatsApp.
+                Campus to Corporate has successfully wrapped up. Stay tuned for upcoming events from the Science &amp; Technology Club!
               </p>
             </div>
           ) : showForm ? (

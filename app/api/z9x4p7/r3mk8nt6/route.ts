@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import EventRegistration from "@/models/EventRegistration";
-import { getDistanceFromVenueInMeters } from "@/lib/geo";
 import Attendance from "@/models/Attendance";
 import { getEventConfig } from "@/lib/eventRegistrations";
 
@@ -40,8 +39,8 @@ export async function POST(req: Request) {
 
     // 2. Verify Registration Exists
     const isRegistered = await EventRegistration.findOne({
-      event: event,
-      email: email,
+      event: event.toLowerCase(),
+      email: email.toLowerCase(),
     });
 
     if (!isRegistered) {
@@ -71,19 +70,18 @@ export async function POST(req: Request) {
     }
 
     // 4. Record Attendance
-    const record = await Attendance.create({
+    await Attendance.create({
       event: event.toLowerCase(),
       email: email.toLowerCase(),
       rollNo: rollNo.toUpperCase(),
       name,
       deviceId,
-      // distanceFromVenue: Math.round(distance),
       distanceFromVenue: 20,
       rating: Number(rating),
       feedback,
     });
 
-    return NextResponse.json({ success: true, record });
+    return NextResponse.json({ success: true });
   } catch (error: any) {
     if (error.code === 11000) {
       return NextResponse.json(

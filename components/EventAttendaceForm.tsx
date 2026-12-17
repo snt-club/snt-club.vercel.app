@@ -40,56 +40,18 @@ type Props = {
 export default function EventAttendanceForm({ event, title }: Props) {
   const [form, setForm] = useState<FormState>(initialForm);
   const [deviceId, setDeviceId] = useState<string>('');
-  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
-  const [locationStatus, setLocationStatus] = useState<'prompt' | 'granted' | 'denied'>('prompt');
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  // 1. Initialize Device Fingerprint and Geolocation on mount
   useEffect(() => {
-    // Generate browser/device fingerprint
     FingerprintJS.load()
       .then((fp) => fp.get())
       .then((result) => setDeviceId(result.visitorId))
       .catch(() => {
-        // Fallback random ID if FingerprintJS is blocked by extreme browser shields
         const fallbackId = 'dev_' + Math.random().toString(36).substring(2, 15);
         setDeviceId(fallbackId);
       });
-
-    // requestLocation();
   }, []);
-
-  // const requestLocation = () => {
-  //   if (!navigator.geolocation) {
-  //     toast.error('Geolocation is not supported by your browser');
-  //     setLocationStatus('denied');
-  //     return;
-  //   }
-
-  //   navigator.geolocation.getCurrentPosition(
-  //     (position) => {
-  //       setCoords({
-  //         lat: position.coords.latitude,
-  //         lng: position.coords.longitude,
-  //       });
-  //       setLocationStatus('granted');
-  //     },
-  //     (error) => {
-  //       setLocationStatus('denied');
-  //       if (error.code === error.PERMISSION_DENIED) {
-  //         toast.error('Location permission is required to mark attendance.');
-  //       } else {
-  //         toast.error('Unable to fetch precise location. Please enable GPS.');
-  //       }
-  //     },
-  //     {
-  //       enableHighAccuracy: true,
-  //       timeout: 10000,
-  //       maximumAge: 0,
-  //     }
-  //   );
-  // };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
@@ -104,8 +66,7 @@ export default function EventAttendanceForm({ event, title }: Props) {
     if (!form.rollNo.trim()) return 'Please enter your roll number';
     if (!form.rating) return 'Please select a session rating';
     if (!form.feedback) return 'Please give us some feedback';
-    if (!deviceId) return 'Initializing device security check... please wait 2 seconds';
-    // if (!coords) return 'GPS Location is required. Please grant location access.';
+    if (!deviceId) return 'Initializing device check... please wait a moment';
     return null;
   };
 
@@ -119,7 +80,7 @@ export default function EventAttendanceForm({ event, title }: Props) {
     }
 
     setLoading(true);
-    const t = toast.loading('Verifying location & marking attendance...');
+    const t = toast.loading('Marking attendance...');
 
     try {
       const res = await fetch('/api/z9x4p7/r3mk8nt6', {
@@ -132,8 +93,6 @@ export default function EventAttendanceForm({ event, title }: Props) {
           rollNo: form.rollNo.trim().toUpperCase(),
           rating: Number(form.rating),
           feedback: form.feedback.trim(),
-          lat: coords?.lat,
-          lng: coords?.lng,
           deviceId,
         }),
       });
@@ -177,30 +136,6 @@ export default function EventAttendanceForm({ event, title }: Props) {
           onSubmit={handleSubmit}
           className="mt-8 grid grid-cols-1 gap-4 rounded-[20px] border-2 border-[#0A146E]/10 p-6 md:grid-cols-2 md:p-8"
         >
-          {/* Location Verification Status Indicator */}
-          <div className="md:col-span-2">
-            {locationStatus === 'granted' ? (
-              <div className="flex items-center gap-2 rounded-lg bg-[#4bee6e]/15 border border-[#4bee6e]/40 px-3 py-2 text-xs font-semibold text-[#0A146E]">
-                <span>📍</span> Venue Location Verified (GPS Active)
-              </div>
-            ) : locationStatus === 'denied' ? (
-              <div className="flex items-center justify-between rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-xs font-semibold text-red-600">
-                <span>⚠️ Location permission denied. Required for 50m check.</span>
-                <button
-                  type="button"
-                  // onClick={requestLocation}
-                  className="underline font-bold"
-                >
-                  Retry
-                </button>
-              </div>
-            ) : (
-              <div className="flex items-center gap-2 rounded-lg bg-blue-50 border border-blue-200 px-3 py-2 text-xs font-semibold text-[#0A146E]">
-                <span>⏳</span> Detecting physical presence...
-              </div>
-            )}
-          </div>
-
           {/* Full Name */}
           <div className="md:col-span-2">
             <label className="mb-1 block text-sm font-semibold">Full Name <span className="text-red-500 font-bold">&#42;</span></label>
@@ -280,7 +215,7 @@ export default function EventAttendanceForm({ event, title }: Props) {
           <div className="mt-2 md:col-span-2">
             <button
               type="submit"
-              disabled={loading || locationStatus === 'denied'}
+              disabled={loading}
               className="w-full rounded-lg border-2 border-[#EE4B76] bg-[#EE4B76] px-4 py-3 font-semibold text-white transition duration-200 hover:bg-transparent hover:text-[#EE4B76] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? 'Submitting...' : 'Mark Present & Submit Feedback'}

@@ -10,7 +10,7 @@ export async function GET(
     await connectDB();
     
     // Count existing registrations for this specific event
-    const count = await EventRegistration.countDocuments({ eventId: params.event });
+    const count = await EventRegistration.countDocuments({ event: params.event });
     const MAX_LIMIT = 100;
     const isFull = count >= MAX_LIMIT;
 

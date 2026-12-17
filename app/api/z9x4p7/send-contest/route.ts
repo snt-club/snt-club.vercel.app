@@ -10,15 +10,10 @@ const BROADCAST_TAG = 'code_with_snt_5';
 
 function isAuthorized(req: Request): boolean {
   const secret = process.env.CRON_SECRET;
-  if (!secret) return true;
+  if (!secret) return false;
 
   const header = req.headers.get('authorization');
-  if (header === `Bearer ${secret}`) return true;
-
-  const url = new URL(req.url);
-  if (url.searchParams.get('secret') === secret) return true;
-
-  return false;
+  return header === `Bearer ${secret}`;
 }
 
 /**
@@ -35,16 +30,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
   }
 
-  await connectDB();
-
   const url = new URL(req.url);
   const body = await req.json().catch(() => ({}));
 
-  const eventSlug = (body.event || url.searchParams.get('event'))
-    .trim()
-    .toLowerCase();
+  const rawEvent = (body.event ?? url.searchParams.get('event') ?? '').trim();
+  if (!rawEvent) {
+    return NextResponse.json({ message: 'Missing event parameter' }, { status: 400 });
+  }
+  const eventSlug = rawEvent.toLowerCase();
 
   const accessLink = body.accessLink;
+  if (!accessLink) {
+    return NextResponse.json({ message: 'Missing accessLink parameter' }, { status: 400 });
+  }
+
+  await connectDB();
 
   const attendees = await EventRegistration.find({
     event: eventSlug,

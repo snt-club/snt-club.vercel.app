@@ -57,8 +57,8 @@ export async function autoAnnounceIfNew(event: EventConfig): Promise<void> {
           registerLink,
           description
         )
-          .then(() => { sent++; console.log(`[announce] sent to ${r.email}`); })
-          .catch((err) => console.error(`[announce] failed for ${r.email}:`, err?.message))
+          .then(() => { sent++; })
+          .catch((err) => console.error(`[announce] send failed:`, err?.message))
       )
     );
     if (i + CONCURRENCY < recipients.length) await sleep(200);

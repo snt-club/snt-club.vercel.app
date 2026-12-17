@@ -7,19 +7,17 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret) {
-    return NextResponse.json({ message: "CRON_SECRET not configured" }, { status: 500 });
+    return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  const url = new URL(req.url);
   const header = req.headers.get("authorization");
-  const authorized =
-    header === `Bearer ${secret}` || url.searchParams.get("secret") === secret;
-  if (!authorized) {
+  if (header !== `Bearer ${secret}`) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
   await connectDB();
 
+  const url = new URL(req.url);
   const eventFilter = url.searchParams.get("event");
   const query = eventFilter ? { event: eventFilter } : {};
 

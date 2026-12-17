@@ -4,7 +4,7 @@ const EmailJobSchema = new mongoose.Schema(
   {
     type: {
       type: String,
-      enum: ["OTP", "REGISTRATION", "EVENT", "REMINDER", "ANNOUNCEMENT"],
+      enum: ["OTP", "REGISTRATION", "EVENT", "REMINDER", "ANNOUNCEMENT", "CONTEST_BROADCAST"],
       required: true,
     },
     payload: {

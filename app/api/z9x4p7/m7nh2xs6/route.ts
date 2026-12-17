@@ -16,15 +16,10 @@ const REMINDER_WINDOWS = [
 
 function isAuthorized(req: Request): boolean {
   const secret = process.env.CRON_SECRET;
-  if (!secret) return true;
+  if (!secret) return false;
 
   const header = req.headers.get("authorization");
-  if (header === `Bearer ${secret}`) return true;
-
-  const url = new URL(req.url);
-  if (url.searchParams.get("secret") === secret) return true;
-
-  return false;
+  return header === `Bearer ${secret}`;
 }
 
 export async function POST(req: Request) {

@@ -57,7 +57,7 @@ export async function POST(
       );
     }
 
-    const code = crypto.randomInt(40000, 1000000).toString().padStart(6, '0');
+    const code = crypto.randomInt(100000, 1000000).toString();
     const hashed = await bcrypt.hash(code, 10);
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
@@ -70,7 +70,7 @@ export async function POST(
 
     return NextResponse.json({ message: "OTP sent to your email" });
   } catch (err: any) {
-    console.log(err);
+    console.error('[otp] Error:', err?.message);
     return NextResponse.json(
       { message: "Could not send OTP. Please try again." },
       { status: 500 }
